@@ -17,6 +17,40 @@ const populationMock = {
   collectedAt: '2026-08-16T00:00:00.000Z',
 }
 
+const indicatorsMock = {
+  source: '政府統計の総合窓口（e-Stat）統計ダッシュボード',
+  sourceUrl: 'https://dashboard.e-stat.go.jp/',
+  credit: 'テスト用クレジット',
+  isLive: false,
+  collectedAt: '2026-08-16T00:00:00.000Z',
+  indicators: [
+    {
+      id: 'population',
+      code: '0201010000000010000',
+      name: '総人口',
+      unit: '人',
+      period: '年',
+      description: '総人口のテスト',
+      national: { labels: ['2024', '2025'], data: [100, 90] },
+      prefectures: {
+        year: '2025',
+        labels: ['北海道', '青森県'],
+        data: [10, 20],
+      },
+    },
+    {
+      id: 'unemployment',
+      code: '0301010000020020010',
+      name: '完全失業率',
+      unit: '%',
+      period: '年',
+      description: '失業率のテスト',
+      national: { labels: ['2024', '2025'], data: [2.5, 2.4] },
+      prefectures: null,
+    },
+  ],
+}
+
 const reposMock = {
   categories: ['OSSツール', 'データセット'],
   repos: [
@@ -56,6 +90,9 @@ describe('App', () => {
       }
       if (url === '/api/repos') {
         return Promise.resolve({ ok: true, json: () => Promise.resolve(reposMock) })
+      }
+      if (url === '/api/indicators') {
+        return Promise.resolve({ ok: true, json: () => Promise.resolve(indicatorsMock) })
       }
       return Promise.resolve({ ok: false, status: 404 })
     }) as unknown as typeof fetch
@@ -189,6 +226,36 @@ describe('App', () => {
     expect(screen.queryByRole('link', { name: 'py-why/DoWhy' })).not.toBeInTheDocument()
   })
 
+  it('統計で見るタブで指標を切り替え、都道府県ランキングを表示する', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('tab', { name: '統計で見る' }))
+
+    expect(await screen.findByRole('heading', { name: '統計で見る' })).toBeInTheDocument()
+    expect(screen.getByTestId('indicators-badge')).toHaveTextContent('静的スナップショット')
+    expect(screen.getByTestId('chart-line')).toBeInTheDocument()
+
+    await user.selectOptions(screen.getByLabelText('指標'), 'unemployment')
+    expect(screen.getByRole('button', { name: '都道府県ランキング' })).toBeDisabled()
+
+    await user.selectOptions(screen.getByLabelText('指標'), 'population')
+    await user.click(screen.getByRole('button', { name: '都道府県ランキング' }))
+
+    expect(await screen.findByTestId('chart-bar')).toBeInTheDocument()
+    expect(
+      within(screen.getByTestId('prefecture-table')).getByText('北海道'),
+    ).toBeInTheDocument()
+  })
+
+  it('実践ガイドタブでEBPMの実践手順を表示する', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('tab', { name: '実践ガイド' }))
+
+    expect(screen.getByRole('heading', { name: 'EBPM実践ガイド' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /相関と因果を分ける/ })).toBeInTheDocument()
+  })
+
   it('タブを矢印キーで移動できる', async () => {
     const user = userEvent.setup()
     render(<App />)
@@ -197,7 +264,11 @@ describe('App', () => {
     await user.keyboard('{ArrowRight}')
     expect(screen.getByRole('heading', { name: '日本の総人口の推移' })).toBeInTheDocument()
     await user.keyboard('{ArrowRight}')
+    expect(screen.getByRole('heading', { name: '統計で見る' })).toBeInTheDocument()
+    await user.keyboard('{ArrowRight}')
     expect(screen.getByRole('heading', { name: 'EBPM リポジトリカタログ' })).toBeInTheDocument()
+    await user.keyboard('{ArrowLeft}')
+    expect(screen.getByRole('heading', { name: '統計で見る' })).toBeInTheDocument()
     await user.keyboard('{ArrowLeft}')
     expect(screen.getByRole('heading', { name: '日本の総人口の推移' })).toBeInTheDocument()
     await user.keyboard('{Home}')

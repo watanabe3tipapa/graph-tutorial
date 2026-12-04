@@ -28,6 +28,35 @@ export interface ReposResponse {
   collectedAt?: string
 }
 
+export interface IndicatorSeries {
+  labels: string[]
+  data: number[]
+}
+
+export interface IndicatorPrefectureSeries extends IndicatorSeries {
+  year: string
+}
+
+export interface Indicator {
+  id: string
+  code: string
+  name: string
+  unit: string
+  period: string
+  description: string
+  national: IndicatorSeries
+  prefectures: IndicatorPrefectureSeries | null
+}
+
+export interface IndicatorsResponse {
+  source: string
+  sourceUrl?: string
+  credit?: string
+  isLive: boolean
+  collectedAt?: string
+  indicators: Indicator[]
+}
+
 export interface CollectorInfo {
   id: string
   name: string

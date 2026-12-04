@@ -128,6 +128,74 @@ if (estat) {
   checkPopulation('estat-population', estat);
 }
 
+// ---- dashboard-indicators ----
+var indicators = load('dashboard-indicators');
+check(indicators !== null, 'dashboard-indicators: データファイルが存在しない');
+if (indicators) {
+  check(
+    Array.isArray(indicators.indicators) && indicators.indicators.length >= 8,
+    'dashboard-indicators: 指標数が想定範囲外（8以上）: ' +
+      (indicators.indicators || []).length
+  );
+  checkFreshness('dashboard-indicators', indicators.collectedAt);
+
+  var seenIndicatorIds = {};
+  (indicators.indicators || []).forEach(function(indicator, i) {
+    var idx = 'dashboard-indicators[' + i + ']';
+    check(indicator && indicator.id, idx + ': id が不足');
+    check(indicator && indicator.name, idx + ': name が不足');
+    check(indicator && typeof indicator.unit === 'string' && indicator.unit.trim() !== '', idx + ': unit が不足');
+    if (indicator && indicator.id) {
+      check(!seenIndicatorIds[indicator.id], idx + ': 指標 id が重複: ' + indicator.id);
+      seenIndicatorIds[indicator.id] = true;
+    }
+
+    var national = indicator && indicator.national;
+    if (!national) {
+      check(false, idx + ': national が不足');
+      return;
+    }
+    check(
+      Array.isArray(national.labels) && national.labels.length > 0,
+      idx + ': national.labels が空'
+    );
+    check(
+      Array.isArray(national.data) && national.data.length === national.labels.length,
+      idx + ': national の labels と data の長さが不一致'
+    );
+    if (Array.isArray(national.labels) && Array.isArray(national.data)) {
+      var previousYear = null;
+      national.labels.forEach(function(year, j) {
+        check(/^\d{4}$/.test(year), idx + ': 年ラベルが4桁でない: ' + year);
+        if (previousYear !== null) {
+          check(Number(year) > Number(previousYear), idx + ': 年が昇順でない: ' + previousYear + ' -> ' + year);
+        }
+        previousYear = year;
+        var value = national.data[j];
+        check(typeof value === 'number' && isFinite(value), idx + '[' + year + ']: 値が数値でない');
+      });
+    }
+
+    var pref = indicator.prefectures;
+    if (pref) {
+      check(pref.year && /^\d{4}$/.test(pref.year), idx + ': 都道府県データの年が不正: ' + pref.year);
+      check(
+        Array.isArray(pref.labels) && pref.labels.length === 47,
+        idx + ': 都道府県ラベルが47件でない: ' + (pref.labels || []).length
+      );
+      check(
+        Array.isArray(pref.data) && pref.data.length === 47,
+        idx + ': 都道府県データが47件でない: ' + (pref.data || []).length
+      );
+      if (Array.isArray(pref.data)) {
+        pref.data.forEach(function(value, j) {
+          check(typeof value === 'number' && isFinite(value), idx + ': 都道府県値が数値でない: ' + (pref.labels || [])[j]);
+        });
+      }
+    }
+  });
+}
+
 // ---- kitesurf-snapshot（任意: CF_ACCOUNT_ID / CF_TOKEN 設定時のみ生成される） ----
 var kitesurf = load('kitesurf-snapshot');
 if (kitesurf) {

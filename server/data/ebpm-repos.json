@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-08-17",
+  "updatedAt": "2026-12-04",
   "sourceUrl": "https://pelican-white-paper.pages.dev/ebpm-github-resources",
   "note": "pelican-white-paper.pages.dev の「EBPM 関連 GitHub リソース一覧」から収集したカタログ。",
   "categories": [
@@ -433,5 +433,6 @@
     }
   ],
   "id": "ebpm-repos",
-  "collectedAt": "2026-08-17T02:22:56.434Z"
+  "collectedAt": "2026-12-04T09:39:47.049Z",
+  "isLive": false
 }

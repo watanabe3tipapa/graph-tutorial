@@ -267,6 +267,10 @@ code {
   margin: 20px 0;
 }
 
+.chart-wrap.tall {
+  height: 760px;
+}
+
 .badge {
   display: inline-block;
   padding: 4px 10px;
@@ -512,6 +516,14 @@ code {
   font-size: 13px;
   color: #0b7285;
   font-weight: 600;
+}
+
+.range-controls .filter-block select {
+  max-width: 260px;
+}
+
+.range-controls .segment-switch {
+  margin: 0 0 4px;
 }
 
 .range-info {

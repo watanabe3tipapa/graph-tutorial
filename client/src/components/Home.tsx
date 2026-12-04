@@ -21,16 +21,22 @@ function Home({ onNavigate }: Props) {
 
       <h1>EBPMのためのデータ探索・可視化スターター</h1>
       <p>
-        日本の人口推移とEBPM関連OSSを、出典と更新日を確認しながら探索できます。
-        自組織の環境で継続更新するための実装も公開しています。
+        日本の人口・少子化・雇用などの主要指標とEBPM関連OSSを、出典と更新日を確認しながら探索できます。
+        データを集めて可視化するだけでなく、政策の問いを立てて効果を確かめるための実践ガイドも同梱しています。
       </p>
 
       <div className="home-ctas">
         <button className="export-btn home-cta" onClick={() => onNavigate('population')}>
           人口推移をみる
         </button>
+        <button className="export-btn home-cta" onClick={() => onNavigate('stats')}>
+          主要指標をみる
+        </button>
         <button className="export-btn home-cta" onClick={() => onNavigate('catalog')}>
           EBPM OSSを探す
+        </button>
+        <button className="export-btn home-cta" onClick={() => onNavigate('guide')}>
+          EBPMの進め方
         </button>
         <button className="export-btn home-cta" onClick={() => onNavigate('usage')}>
           ローカルで動かす
@@ -51,10 +57,26 @@ function Home({ onNavigate }: Props) {
         </div>
         <div className="card capability-card">
           <CapabilityBadge kind="demo" />
+          <h3>主要指標を比較する</h3>
+          <p>出生率・失業率・賃金・待機児童などを、全国と都道府県で比較できます。</p>
+          <button className="source-link" onClick={() => onNavigate('stats')}>
+            統計で見るへ →
+          </button>
+        </div>
+        <div className="card capability-card">
+          <CapabilityBadge kind="demo" />
           <h3>EBPM OSSを探す</h3>
           <p>カテゴリ・言語・スター数で比較し、一覧を出力できます。</p>
           <button className="source-link" onClick={() => onNavigate('catalog')}>
             カタログへ →
+          </button>
+        </div>
+        <div className="card capability-card">
+          <CapabilityBadge kind="demo" />
+          <h3>EBPMの進め方を学ぶ</h3>
+          <p>ロジックモデル、相関と因果、データ源の選び方を整理しています。</p>
+          <button className="source-link" onClick={() => onNavigate('guide')}>
+            実践ガイドへ →
           </button>
         </div>
         <div className="card capability-card">
@@ -80,6 +102,12 @@ function Home({ onNavigate }: Props) {
         <tbody>
           <tr>
             <td>人口推移の閲覧・期間絞り込み</td>
+            <td><strong>利用可能</strong></td>
+            <td><strong>利用可能</strong></td>
+            <td>まず公開デモで試す</td>
+          </tr>
+          <tr>
+            <td>主要指標（出生率・雇用・賃金など）の閲覧</td>
             <td><strong>利用可能</strong></td>
             <td><strong>利用可能</strong></td>
             <td>まず公開デモで試す</td>

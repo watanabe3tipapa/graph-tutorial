@@ -50,6 +50,7 @@ npm run dev          # 開発: http://localhost:5173`}</pre>
                 <td>
                   e-Stat 統計データ API のアプリケーションID。
                   設定すると人口データを最新値で取得。
+                  主要統計指標（統計ダッシュボード）は設定不要。
                 </td>
               </tr>
               <tr>
@@ -68,7 +69,8 @@ npm run dev          # 開発: http://localhost:5173`}</pre>
           <pre>{`cp .env.example .env      # 必要なら編集
 npm run collect          # 全コレクタを実行
 npm run collect:repos    # EBPM リポジトリのみ
-npm run collect:population  # 人口データのみ`}</pre>
+npm run collect:population  # 人口データのみ
+npm run collect:indicators  # 主要統計指標のみ`}</pre>
           <p className="note">
             設定方法: <code>.env</code> に値を記入して再起動。取得日時が更新され、結果を確認できます。
           </p>

@@ -5,12 +5,12 @@ graph-tutorial プロジェクトの開発メモ。
 ## 概要
 
 Evidence-Based Policy Making（EBPM）のための「エビデンス・パイプライン」。
-日本の総人口データ（e-Stat）と EBPM 関連 GitHub リソースを、
+日本の総人口・主要統計指標（統計ダッシュボード）と EBPM 関連 GitHub リソースを、
 自律型コレクタで収集・更新し、ルーズリーフ・ノート調の LP で可視化する。
 
 - リポジトリ名: graph-tutorial
-- バージョン: v0.4.0
-- 最終更新: 2026-08-21
+- バージョン: v0.5.0
+- 最終更新: 2026-12-04
 
 ## 技術スタック
 
@@ -131,11 +131,12 @@ LP の「データ品質・仕組み」タブでは、EBPM ツールのあるべ
 
 クライアント完結で実装（GitHub Pages でも動作）。
 
-- **5タブ構成**: ホーム（ヒーロー + 3CTA + データ状態ストリップ + 公開/ローカル比較表）・デモ（人口）・
-  EBPMカタログ（探索/概観）・導入する（3ステップ）・データ品質・仕組み（出典・鮮度・再現・設計思想）
+- **7タブ構成**: ホーム（ヒーロー + CTA + データ状態ストリップ + 公開/ローカル比較表）・デモ（人口）・
+  統計で見る（主要指標の全国時系列 / 都道府県ランキング）・EBPMカタログ（探索/概観）・
+  実践ガイド（ロジックモデル / 因果推論 / データ源）・導入する（3ステップ）・データ品質・仕組み（出典・鮮度・再現・設計思想）
 - **環境バッジ**（`CapabilityBadge.tsx`）: 機能の実行場所を「このページで試せます / ローカルで実行 /
   運用者向け / 実験機能・公開停止中」で明示し、実行できないボタンを置かない
-- **データ状態ストリップ**（`DataStatusStrip.tsx`）: 人口・OSS のデータ種別・対象期間・取得日をホームに集約表示
+- **データ状態ストリップ**（`DataStatusStrip.tsx`）: 人口・統計指標・OSS のデータ種別・対象期間・取得日をホームに集約表示
 - **カタログ検索 / ソート**（★・名前・言語・更新）
 - **CSV / JSON エクスポート**（BOM 付き CSV、Excel 対応）
 - **リポジトリ詳細モーダル**（ESC / オーバーレイで閉じる）
@@ -177,6 +178,7 @@ GitHub Pages（LP・クライアント）+ Cloudflare Workers（情報収集サ�
 |----------------|------|
 | `GET /api/population` | 日本の総人口（labels/data/source/unit/isLive/collectedAt） |
 | `GET /api/repos` | EBPM リポジトリカタログ（categories/repos/isLive/sourceUrl/collectedAt） |
+| `GET /api/indicators` | 主要統計指標（全国時系列 + 最新年の都道府県 / source / isLive / collectedAt） |
 | `GET /api/collectors` | 登録コレクタ一覧（id/name/cron/collectedAt/stale） |
 | `POST /api/collect/:id` | コレクタを実行（ok / skipped / error を JSON で返却） |
 
@@ -314,7 +316,7 @@ curl -s -o /dev/null -w "%{http_code}\n" \
 - 番号付き `<h2>` の直後（`nextAll('table').first()`）の表を紐付ける → 表の挿入・見出しの追加に強い
 - 列は位置ではなく `thead` の見出し名で特定（リポジトリ / 説明 / Stars / 言語 / ライセンス）
 - `parseHtml()` を純関数として export し、fixture（`server/collectors/ebpm-repos/fixtures/source.html`）を元に契約テストを追加（`server/test/ebpm-repos.test.js`）
-- テスト実行: `node --test`（`server/test/*.test.js`、11 tests）。ルート `npm test` は client + server を実行
+- テスト実行: `node --test test/*.test.js`（21 tests）。ルート `npm test` は client + server を実行
 
 ## データ源
 
@@ -322,6 +324,7 @@ curl -s -o /dev/null -w "%{http_code}\n" \
   https://pelican-white-paper.pages.dev/ebpm-github-resources
   （8カテゴリ / 38リポジトリ。`ebpm-repos` コレクタが自動収集）
 - **人口データ**: 政府統計総合窓口（e-Stat）／総務省統計局『人口推計』
+- **主要統計指標**: 統計ダッシュボード（e-Stat。総人口・出生率・失業率・有効求人倍率・最低賃金・待機児童数・出生数・死亡数・世帯数・外国人人口の10指標。APIキー不要・CORS対応）
 - **graph-tutorial スナップショット**: Cloudflare Kitesurf（Browser Run `/markdown`）で収集した README
 
 ## 起動方法
@@ -340,6 +343,7 @@ npm run collect            # 全コレクタ実行
 npm run collect:list       # 登録コレクタ一覧
 npm run collect:repos      # EBPM リポジトリのみ
 npm run collect:population # 人口データのみ
+npm run collect:indicators # 主要統計指標のみ
 npm run collect:kitesurf   # Kitesurf スナップショットのみ
 ```
 
@@ -348,7 +352,7 @@ npm run collect:kitesurf   # Kitesurf スナップショットのみ
 ```bash
 npm run lint
 npm run format
-npm test          # Vitest（18 tests）
+npm test          # Vitest（client 22 tests）+ server node:test（21 tests）
 npm run smoke     # データ整合性スモークテスト
 ```
 
@@ -523,3 +527,21 @@ SEC-01 の残タスクと中期監査項目を実装した。
   DATA-01（スモークテスト強化）・DATA-02（DOM パーサ化＋契約テスト）・JSON Schema バリデーション・
   失敗通知・監査ログ・a11y lint 常設・Worker 本番デプロイ
 - テスト: client 20 / server 17 / worker 7、lint・build・smoke・worker typecheck すべて成功
+
+## 追録 2026-12-04: v0.5.0 リリース
+
+統計デモの拡張と EBPM 実践ガイドを追加し、v0.5.0 としてリリース。
+
+- バージョン: 全ワークスペース（root / client / server / worker）と `package-lock.json`、
+  README / README_EN のバッジ、DEV-MEMO のバージョン表記を v0.5.0 に更新
+- 追加: `dashboard-indicators` コレクタ（統計ダッシュボードAPI・APIキー不要）で
+  総人口・合計特殊出生率・完全失業率・有効求人倍率・地域別最低賃金・待機児童数・
+  出生数・死亡数・世帯数・外国人人口の10指標を収集（全国時系列 + 最新年の47都道府県）
+- 追加: `GET /api/indicators`、`npm run collect:indicators`、静的フォールバック
+  `client/src/static/dashboard-indicators.json`
+- 追加: 「統計で見る」タブ（指標セレクタ / 年範囲 / 全国時系列・都道府県ランキング切替 / CSV出力 / 出典・鮮度）
+- 追加: 「実践ガイド」タブ（実践の流れ / ロジックモデル / 相関と因果 / データ源 / KPIとの違い / 落とし穴）
+- データ源ガイドに RESAS API の提供終了（2025-03-24）と代替データ源を明記
+- テスト: client 22 / server 21 / worker 7、lint・build・smoke すべて成功
+- 注意: `server` の test スクリプトを `node --test test/*.test.js` に変更し、
+  スモークテストが `npm test` に混入しないようにした

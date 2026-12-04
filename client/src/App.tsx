@@ -1,17 +1,28 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import Home from './components/Home'
 import PopulationView from './components/PopulationView'
+import StatsView from './components/StatsView'
 import Catalog from './components/Catalog'
+import Guide from './components/Guide'
 import Usage from './components/Usage'
 import Quality from './components/Quality'
 import { currentHashTab, setHash } from './hash'
 
-export type Tab = 'home' | 'population' | 'catalog' | 'usage' | 'quality'
+export type Tab =
+  | 'home'
+  | 'population'
+  | 'stats'
+  | 'catalog'
+  | 'guide'
+  | 'usage'
+  | 'quality'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'home', label: 'ホーム' },
   { id: 'population', label: 'デモ' },
+  { id: 'stats', label: '統計で見る' },
   { id: 'catalog', label: 'EBPMカタログ' },
+  { id: 'guide', label: '実践ガイド' },
   { id: 'usage', label: '導入する' },
   { id: 'quality', label: 'データ品質・仕組み' },
 ]
@@ -88,7 +99,9 @@ function App() {
           >
             {tab === 'home' && <Home onNavigate={setTab} />}
             {tab === 'population' && <PopulationView />}
+            {tab === 'stats' && <StatsView />}
             {tab === 'catalog' && <Catalog />}
+            {tab === 'guide' && <Guide onNavigate={setTab} />}
             {tab === 'usage' && <Usage />}
             {tab === 'quality' && <Quality />}
           </section>

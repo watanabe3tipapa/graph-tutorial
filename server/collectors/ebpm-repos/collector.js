@@ -117,6 +117,7 @@ function parseHtml(html) {
     updatedAt: new Date().toISOString().slice(0, 10),
     sourceUrl: SOURCE_URL,
     note: 'pelican-white-paper.pages.dev の「EBPM 関連 GitHub リソース一覧」から収集したカタログ。',
+    isLive: false,
     categories: categories,
     repos: repos
   };

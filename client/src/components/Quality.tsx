@@ -24,6 +24,16 @@ function Quality() {
             <td>固定スナップショット（2010–2023）</td>
           </tr>
           <tr>
+            <td>主要統計指標</td>
+            <td>
+              <a href="https://dashboard.e-stat.go.jp/" target="_blank" rel="noreferrer">
+                統計ダッシュボード（e-Stat）
+              </a>
+              （総人口・出生率・失業率・賃金・待機児童など10指標）
+            </td>
+            <td>固定スナップショット（全国の時系列＋最新年の都道府県）</td>
+          </tr>
+          <tr>
             <td>EBPM関連OSSカタログ</td>
             <td>
               <a
@@ -43,6 +53,11 @@ function Quality() {
           </tr>
         </tbody>
       </table>
+
+      <p className="note">
+        統計ダッシュボードのAPI機能を使用していますが、サービスの内容は国によって保証されたものではありません。
+        指標の定義・調査方法・改定は、各統計の一次資料で確認してください。
+      </p>
 
       <h2>更新と鮮度</h2>
       <p>
@@ -86,6 +101,7 @@ npm run dev          # 開発: http://localhost:5173`}</pre>
 npm run collect:list       # 登録コレクタ一覧
 npm run collect:repos      # EBPM リポジトリのみ
 npm run collect:population # 人口データのみ
+npm run collect:indicators # 主要統計指標のみ
 npm run smoke              # 保存済みデータの整合性を検証（CI でも実行）`}</pre>
 
       <h2>実験機能・公開停止中</h2>

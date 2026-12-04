@@ -85,6 +85,17 @@ app.get('/api/repos', function(req, res, next) {
     .catch(next);
 });
 
+app.get('/api/indicators', function(req, res, next) {
+  var data = registry.loadExisting('dashboard-indicators');
+  if (!data) {
+    return res.status(503).json({
+      message:
+        '統計指標データが未収集です。npm run collect:indicators を実行してください。'
+    });
+  }
+  res.json(data);
+});
+
 app.get('/api/collectors', requireAdmin, function(req, res, next) {
   var list = registry.discover().map(function(c) {
     var existing = registry.loadExisting(c.id);

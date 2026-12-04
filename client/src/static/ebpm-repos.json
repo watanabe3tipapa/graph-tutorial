@@ -1,4 +1,7 @@
 {
+  "updatedAt": "2026-12-04",
+  "sourceUrl": "https://pelican-white-paper.pages.dev/ebpm-github-resources",
+  "note": "pelican-white-paper.pages.dev の「EBPM 関連 GitHub リソース一覧」から収集したカタログ。",
   "categories": [
     "因果推論ライブラリ（総合）",
     "差分の差分法（DiD）・合成制御法（SCM）関連",
@@ -429,8 +432,7 @@
       "category": "その他の関連ツール・フレームワーク"
     }
   ],
-  "isLive": false,
-  "sourceUrl": "https://pelican-white-paper.pages.dev/ebpm-github-resources",
-  "updatedAt": "2026-08-17",
-  "collectedAt": "2026-08-17T00:58:33.122Z"
+  "id": "ebpm-repos",
+  "collectedAt": "2026-12-04T09:39:47.049Z",
+  "isLive": false
 }

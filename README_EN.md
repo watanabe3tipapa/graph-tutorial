@@ -1,14 +1,16 @@
 # graph-tutorial
 
-[![Version](https://img.shields.io/badge/version-v0.4.0-blue.svg)](https://github.com/watanabe3tipapa/graph-tutorial/releases)
+[![Version](https://img.shields.io/badge/version-v0.5.0-blue.svg)](https://github.com/watanabe3tipapa/graph-tutorial/releases)
 [![Issues](https://img.shields.io/github/issues/watanabe3tipapa/graph-tutorial.svg)](https://github.com/watanabe3tipapa/graph-tutorial/issues)
 
 **EBPM. Collect data relentlessly, visualize it.**
 
 graph-tutorial is an "evidence pipeline" for Evidence-Based Policy Making (EBPM).
-It collects and updates Japan's total population data (e-Stat) and EBPM-related GitHub
-resources with autonomous collectors, and generates line charts and category charts
-on demand within a loose-leaf notebook-style landing page.
+It collects and updates key Japanese statistics (population, fertility, employment,
+wages, childcare, and more from e-Stat) along with EBPM-related GitHub resources
+using autonomous collectors, and generates line charts and category charts on demand
+within a loose-leaf notebook-style landing page. It also includes a practical EBPM
+guide for turning data into policy questions and effect verification.
 
 [日本語](README.md) | [English](README_EN.md)
 
@@ -23,7 +25,7 @@ codified pipeline of "fetch → shape → plot → publish".
 
 | Practice | graph-tutorial's counterpart |
 |---|---|
-| Discover and fetch data | `ebpm-repos` / `estat-population` collectors |
+| Discover and fetch data | `ebpm-repos` / `estat-population` / `dashboard-indicators` collectors |
 | Keep evidence always up to date | node-cron scheduled runs + startup stale detection |
 | Keep running on fetch failure | Degradation handling that preserves existing data |
 | Survey methods and repositories | EBPM GitHub resources organized into 8 categories |
@@ -46,7 +48,7 @@ codified pipeline of "fetch → shape → plot → publish".
 - **Startup stale detection**: refreshes data automatically when it is outdated
 - **Degradation handling**: keeps existing data on API/network failure
 - **Hybrid data sources**: live API (`ESTAT_APP_ID` / `GITHUB_TOKEN`) + static fallback
-- **Loose-leaf notebook LP**: handwriting-style ruled lines, binder holes, and 5 divider tabs (Home / Demo / EBPM Catalog / Install / Data Quality)
+- **Loose-leaf notebook LP**: handwriting-style ruled lines, binder holes, and 7 divider tabs (Home / Demo / Statistics / EBPM Catalog / Practice Guide / Install / Data Quality)
 - **Clear demo-vs-local separation**: capability badges (try here / run locally / admin-only) and a data-status strip make it obvious where each feature works
 - **On-demand charts**: Chart.js charts for category / stars / language / activity
 - **WEB-UI (practical console)**: catalog search, sort, CSV/JSON export, detail modal, favorites (localStorage), URL-hash state sharing
@@ -86,6 +88,7 @@ npm run collect            # run all collectors
 npm run collect:list       # list registered collectors
 npm run collect:repos      # EBPM repositories only
 npm run collect:population # population data only
+npm run collect:indicators # key statistical indicators only
 npm run collect:kitesurf   # Kitesurf snapshot only
 ```
 
@@ -126,6 +129,7 @@ graph-tutorial/
 │   ├── collectors/         # autonomous collectors (1 folder = 1 data source)
 │   │   ├── ebpm-repos/         # EBPM-related GitHub resource list
 │   │   ├── estat-population/   # e-Stat population estimates
+│   │   ├── dashboard-indicators/ # key indicators from the Statistics Dashboard
 │   │   └── kitesurf-snapshot/  # Cloudflare Kitesurf README collection (when CF_* set)
 │   ├── lib/
 │   │   ├── collector-registry.js   # discovery + run + cron + stale detection
@@ -148,6 +152,9 @@ graph-tutorial/
             ├── CapabilityBadge.tsx   # capability badge (demo / local / admin / suspended)
             ├── DataStatusStrip.tsx   # data-status strip (acquisition date, counts, freshness)
             ├── PopulationView.tsx    # population demo (+ PopulationChart.tsx)
+            ├── StatsView.tsx         # Statistics (indicator selector / national series / prefecture ranking / CSV)
+            ├── IndicatorChart.tsx    # indicator charts (line / horizontal bar)
+            ├── Guide.tsx             # EBPM practice guide (logic model / causal inference / data sources)
             ├── Catalog.tsx           # EBPM catalog (explore / overview segments)
             ├── RepoModal.tsx         # repository detail modal
             ├── FreshnessBadge.tsx    # data freshness badge
@@ -161,6 +168,7 @@ graph-tutorial/
 | Endpoint | Description |
 |---|---|
 | `GET /api/population` | Japan total population (labels / data / source / unit / isLive / collectedAt) |
+| `GET /api/indicators` | Key statistical indicators (national series + latest prefecture ranking / source / isLive / collectedAt) |
 | `GET /api/repos` | EBPM repository catalog (categories / repos / isLive / sourceUrl / collectedAt) |
 | `GET /api/collectors` | Registered collectors (id / name / cron / collectedAt / stale) |
 | `POST /api/collect/:id` | Run a collector (returns ok / skipped / error as JSON) |
@@ -201,7 +209,7 @@ Management and collection features that can be exposed externally fail closed �
 |---|---|---|
 | Worker `POST /collect` | Disabled (503) unless `COLLECTOR_TOKEN` is set via `wrangler secret put`. Wrong token → 401. Destination restricted to the `ALLOWED_URL_PREFIXES` allowlist (default: only this project). Private / metadata / special-purpose hosts (SSRF) are blocked. Per-IP hourly limit (`COLLECT_RATE_LIMIT`, default 30). LLM mode (`instruction`) requires `consent: true` |
 | Admin API (`/api/collectors` / `/api/collect/:id` / `/api/audit`) | Loopback-only by default. Remote access requires `COLLECTOR_ADMIN_TOKEN` matching the `x-admin-token` header. Remote without a token → 403 |
-| Read-only API (`/api/population` / `/api/repos`) | No auth (public data reads only) |
+| Read-only API (`/api/population` / `/api/repos` / `/api/indicators`) | No auth (public data reads only) |
 | Data quality | `npm run smoke` verifies counts, categories, duplicates, value ranges, freshness (90 days), and source URLs in CI. The collector parser is DOM-based (cheerio) with contract tests for structural changes. Collector output is structurally validated with JSON Schema (ajv) |
 | Monitoring | Collection failures are posted to `FAILURE_WEBHOOK_URL` (with cooldown). Every run is recorded in the audit log (`GET /api/audit`) |
 | Accessibility | `eslint-plugin-jsx-a11y` is part of the CI lint (keyboard operability, labels, roles) |
@@ -213,7 +221,7 @@ Management and collection features that can be exposed externally fail closed �
 ## Tests
 
 ```sh
-npm test        # client Vitest (20 tests) + server node:test (17 tests)
+npm test        # client Vitest (22 tests) + server node:test (21 tests)
 npm run lint    # ESLint (includes a11y rules)
 npm run build   # typecheck + Vite build
 npm run smoke   # data-integrity smoke test (counts, freshness, duplicates, value ranges) in CI

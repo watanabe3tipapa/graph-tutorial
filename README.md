@@ -1,6 +1,6 @@
 # graph-tutorial
 
-[![Version](https://img.shields.io/badge/version-v0.4.0-blue.svg)](https://github.com/watanabe3tipapa/graph-tutorial/releases)
+[![Version](https://img.shields.io/badge/version-v0.5.0-blue.svg)](https://github.com/watanabe3tipapa/graph-tutorial/releases)
 [![Issues](https://img.shields.io/github/issues/watanabe3tipapa/graph-tutorial.svg)](https://github.com/watanabe3tipapa/graph-tutorial/issues)
 
 ホームページ: https://watanabe3tipapa.github.io/graph-tutorial/
@@ -9,16 +9,18 @@
 
 概要
 
-graph-tutorial は、Evidence-Based Policy Making（EBPM：証拠に基づく政策立案）を支援する「エビデンス・パイプライン」です。日本の人口データ（e-Stat）と EBPM 関連 GitHub リソースを自律収集し、整形・可視化してルーズリーフ調の LP 上で提示します。収集は複数の自己完結型コレクタで行い、データ鮮度・耐障害性・可視化を重視しています。
+graph-tutorial は、Evidence-Based Policy Making（EBPM：証拠に基づく政策立案）を支援する「エビデンス・パイプライン」です。日本の人口・少子化・雇用・賃金などの主要統計指標（e-Stat）と EBPM 関連 GitHub リソースを自律収集し、整形・可視化してルーズリーフ調の LP 上で提示します。収集は複数の自己完結型コレクタで行い、データ鮮度・耐障害性・可視化を重視しています。データを読むだけでなく、政策の問いを立てて効果を確かめるための「EBPM実践ガイド」も同梱しています。
 
 主要な内容・特徴
 
-- 自律データ収集: server/collectors にあるコレクタ群（例: ebpm-repos, estat-population, kitesurf-snapshot）を node-cron で定期実行
+- 自律データ収集: server/collectors にあるコレクタ群（例: ebpm-repos, estat-population, dashboard-indicators, kitesurf-snapshot）を node-cron で定期実行
 - 起動時ステイル検知: サーバ起動時にデータの鮮度をチェックし、古ければ更新を試行
 - 劣化処理: 取得失敗時にも既存データを保持し、停止しない設計
 - ハイブリッドデータ源: e-Stat / GitHub API のライブ取得と静的フォールバックを併用
-- ルーズリーフ調 LP: ホーム / デモ / EBPMカタログ / 導入する / データ品質・仕組み のタブ構成
+- ルーズリーフ調 LP: ホーム / デモ / 統計で見る / EBPMカタログ / 実践ガイド / 導入する / データ品質・仕組み の7タブ構成
 - 都度生成グラフ: Chart.js によるカテゴリ／スター数／言語／更新年別のグラフ生成
+- 統計デモ: 総人口・合計特殊出生率・完全失業率・有効求人倍率・地域別最低賃金・待機児童数など10指標を、全国時系列と都道府県ランキングで比較（CSV出力・出典・鮮度表示付き）
+- EBPM実践ガイド: 実践の流れ、ロジックモデル、相関と因果、データ源、KPIとの違い、よくある落とし穴を整理
 - WEB-UI（実用コンソール）: カタログ検索・ソート・CSV/JSON 出力・詳細表示・お気に入り（localStorage）など
 - データ鮮度と公開区分の明示: データ最終更新日・鮮度バッジ、公開デモとローカル実行の区別
 - セキュリティ方針: 管理・収集機能は fail-closed（認証が無ければ実行不可）を原則に実装
@@ -50,6 +52,7 @@ npm run collect            # 全コレクタを実行
 npm run collect:list       # 登録コレクタ一覧
 npm run collect:repos      # EBPM リポジトリのみ
 npm run collect:population # 人口データのみ
+npm run collect:indicators # 主要統計指標のみ
 npm run collect:kitesurf   # Kitesurf スナップショットのみ
 ```
 
@@ -79,6 +82,7 @@ README 内のAPI（公開されている API エンドポイント）
 
 - GET /api/population — 日本の総人口（labels / data / source / unit / isLive / collectedAt）
 - GET /api/repos — EBPM リポジトリカタログ（categories / repos / isLive / sourceUrl / collectedAt）
+- GET /api/indicators — 主要統計指標（全国時系列 + 最新年の都道府県 / source / isLive / collectedAt）
 - GET /api/collectors — 登録コレクタ一覧（id / name / cron / collectedAt / stale）
 - POST /api/collect/:id — コレクタを実行（成功 / スキップ / 失敗 を返す）
 - GET /api/audit — 監査ログ（直近の実行履歴。管理 API と同様の認証保護）
@@ -93,6 +97,7 @@ Cloudflare Worker のエンドポイント（README に記載）
 
 - EBPM リポジトリカタログ: EBPM 関連 GitHub リソース一覧（8カテゴリ / 38リポジトリ）
 - 人口データ: e-Stat（総務省統計局『人口推計』）
+- 主要統計指標: 統計ダッシュボード（e-Stat。総人口・出生率・失業率・有効求人倍率・最低賃金・待機児童数・出生数・死亡数・世帯数・外国人人口の10指標。APIキー不要・CORS対応）
 - graph-tutorial スナップショット: Cloudflare Kitesurf による README 収集
 
 Cloudflare Kitesurf 連携について
@@ -110,7 +115,7 @@ Cloudflare Kitesurf 連携について
 
 テスト・開発関連（README と package.json に基づく）
 
-- npm test — クライアント（Vitest）とサーバー（node:test）のテストを実行
+- npm test — クライアント（Vitest 22 tests）とサーバー（node:test 21 tests）のテストを実行
 - npm run lint — ESLint（アクセシビリティルール含む）
 - npm run build — 型チェック + Vite ビルド
 - npm run smoke — サーバーのデータ整合性スモークテスト
@@ -122,7 +127,7 @@ Cloudflare Kitesurf 連携について
 開発・保守状態
 
 - リポジトリはアーカイブされていません（GitHub 上のアーカイブ状態: false）。
-- 最終更新日（リポジトリ情報）: 2026-08-20
+- 最終更新日（リポジトリ情報）: 2026-12-04
 
 ライセンス
 
