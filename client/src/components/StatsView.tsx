@@ -1,14 +1,16 @@
-import { useState } from 'react'
+import type { StatsMode } from '../App'
 import FeaturedIndicators from './FeaturedIndicators'
 import IndicatorExplorer from './IndicatorExplorer'
 
-type Mode = 'featured' | 'explore'
+interface Props {
+  mode: StatsMode
+  onModeChange: (mode: StatsMode) => void
+}
 
-function StatsView() {
-  const [mode, setMode] = useState<Mode>('featured')
-
+function StatsView({ mode, onModeChange }: Props) {
   return (
     <section className="leaf-content">
+      <span className="eyebrow">Statistics</span>
       <h1>統計で見る</h1>
       <p>
         人口だけでなく、少子化・雇用・賃金・子育てなど、EBPMの議論で参照される指標を
@@ -21,7 +23,7 @@ function StatsView() {
           type="button"
           className={mode === 'featured' ? 'segment-btn active' : 'segment-btn'}
           aria-pressed={mode === 'featured'}
-          onClick={() => setMode('featured')}
+          onClick={() => onModeChange('featured')}
         >
           主要指標
         </button>
@@ -29,7 +31,7 @@ function StatsView() {
           type="button"
           className={mode === 'explore' ? 'segment-btn active' : 'segment-btn'}
           aria-pressed={mode === 'explore'}
-          onClick={() => setMode('explore')}
+          onClick={() => onModeChange('explore')}
         >
           全指標を検索
         </button>

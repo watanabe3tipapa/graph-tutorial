@@ -1,7 +1,17 @@
 import { useCallback, useEffect, useState } from 'react'
-import { fetchIndicators, fetchPopulation, fetchRepos } from '../api'
-import type { IndicatorsResponse, PopulationData, ReposResponse } from '../types'
-import type { Tab } from '../App'
+import {
+  fetchIndicatorCatalog,
+  fetchIndicators,
+  fetchPopulation,
+  fetchRepos,
+} from '../api'
+import type {
+  IndicatorCatalogResponse,
+  IndicatorsResponse,
+  PopulationData,
+  ReposResponse,
+} from '../types'
+import type { StatsMode, Tab } from '../App'
 
 function formatDate(iso: string | undefined): string {
   if (!iso) return '-'
@@ -10,18 +20,20 @@ function formatDate(iso: string | undefined): string {
 }
 
 interface Props {
-  onNavigate: (tab: Tab) => void
+  onNavigate: (tab: Tab, statsMode?: StatsMode) => void
 }
 
 function DataStatusStrip({ onNavigate }: Props) {
   const [population, setPopulation] = useState<PopulationData | null>(null)
   const [repos, setRepos] = useState<ReposResponse | null>(null)
   const [indicators, setIndicators] = useState<IndicatorsResponse | null>(null)
+  const [catalog, setCatalog] = useState<IndicatorCatalogResponse | null>(null)
 
   const load = useCallback(() => {
-    fetchPopulation().then(setPopulation)
-    fetchRepos().then(setRepos)
-    fetchIndicators().then(setIndicators)
+    fetchPopulation().then(setPopulation).catch(() => setPopulation(null))
+    fetchRepos().then(setRepos).catch(() => setRepos(null))
+    fetchIndicators().then(setIndicators).catch(() => setIndicators(null))
+    fetchIndicatorCatalog().then(setCatalog).catch(() => setCatalog(null))
   }, [])
 
   useEffect(() => {
@@ -35,29 +47,56 @@ function DataStatusStrip({ onNavigate }: Props) {
 
   return (
     <div className="data-status-strip">
-      <div className="data-status-item">
+      <button
+        type="button"
+        className="data-status-item"
+        onClick={() => onNavigate('population')}
+      >
         <span className="data-status-label">人口</span>
-        <span>{population ? (population.isLive ? '最新データ' : '固定スナップショット') : '読込中'}</span>
+        <span className="data-status-value">
+          {population ? (population.isLive ? '最新データ' : '静的スナップショット') : '読込中'}
+        </span>
         <span className="data-status-meta">
           対象: {period} / 取得: {formatDate(population?.collectedAt)}
         </span>
-      </div>
-      <div className="data-status-item">
-        <span className="data-status-label">統計指標</span>
-        <span>
+      </button>
+      <button
+        type="button"
+        className="data-status-item"
+        onClick={() => onNavigate('stats', 'featured')}
+      >
+        <span className="data-status-label">主要指標</span>
+        <span className="data-status-value">
           {indicators
-            ? `${indicators.indicators.length}指標 / ${indicators.isLive ? '最新データ' : '固定スナップショット'}`
+            ? `${indicators.indicators.length}指標 / ${indicators.isLive ? '最新' : '静的'}`
             : '読込中'}
         </span>
         <span className="data-status-meta">取得: {formatDate(indicators?.collectedAt)}</span>
-      </div>
-      <div className="data-status-item">
+      </button>
+      <button
+        type="button"
+        className="data-status-item"
+        onClick={() => onNavigate('stats', 'explore')}
+      >
+        <span className="data-status-label">全指標カタログ</span>
+        <span className="data-status-value">
+          {catalog
+            ? `${catalog.indicatorCount.toLocaleString()}指標 / ${catalog.isLive ? '最新' : '静的'}`
+            : '読込中'}
+        </span>
+        <span className="data-status-meta">取得: {formatDate(catalog?.collectedAt)}</span>
+      </button>
+      <button
+        type="button"
+        className="data-status-item"
+        onClick={() => onNavigate('catalog')}
+      >
         <span className="data-status-label">EBPM OSS</span>
-        <span>
-          {repos ? `${repos.repos.length}件 / ${repos.isLive ? '最新データ' : '固定カタログ'}` : '読込中'}
+        <span className="data-status-value">
+          {repos ? `${repos.repos.length}件 / ${repos.isLive ? '最新' : '静的'}` : '読込中'}
         </span>
         <span className="data-status-meta">取得: {formatDate(repos?.collectedAt)}</span>
-      </div>
+      </button>
       <button className="source-link" onClick={() => onNavigate('quality')}>
         出典と更新方法
       </button>

@@ -202,6 +202,13 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'ローカルで動かす' })).toBeInTheDocument()
   })
 
+  it('ホームの全指標CTAから統計エクスプローラを直接開ける', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: '全指標を検索する' }))
+    expect(await screen.findByTestId('indicator-explorer')).toBeInTheDocument()
+  })
+
   it('データ品質・仕組みタブに設計思想が表示される', async () => {
     const user = userEvent.setup()
     render(<App />)
@@ -337,6 +344,12 @@ describe('App', () => {
     expect(
       within(screen.getByTestId('prefecture-table')).getByText('北海道'),
     ).toBeInTheDocument()
+  })
+
+  it('URL ハッシュ #stats?mode=explore で全指標検索が復元される', async () => {
+    history.replaceState(null, '', '#stats?mode=explore')
+    render(<App />)
+    expect(await screen.findByTestId('indicator-explorer')).toBeInTheDocument()
   })
 
   it('実践ガイドタブでEBPMの実践手順を表示する', async () => {

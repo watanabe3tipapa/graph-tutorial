@@ -6,7 +6,7 @@ import Catalog from './components/Catalog'
 import Guide from './components/Guide'
 import Usage from './components/Usage'
 import Quality from './components/Quality'
-import { currentHashTab, setHash } from './hash'
+import { currentHashTab, readHashParams, setHash } from './hash'
 
 export type Tab =
   | 'home'
@@ -16,6 +16,8 @@ export type Tab =
   | 'guide'
   | 'usage'
   | 'quality'
+
+export type StatsMode = 'featured' | 'explore'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'home', label: 'ホーム' },
@@ -32,8 +34,15 @@ function initialTab(): Tab {
   return TABS.some((t) => t.id === h) ? (h as Tab) : 'home'
 }
 
+function initialStatsMode(): StatsMode {
+  return currentHashTab() === 'stats' && readHashParams().get('mode') === 'explore'
+    ? 'explore'
+    : 'featured'
+}
+
 function App() {
   const [tab, setTab] = useState<Tab>(initialTab)
+  const [statsMode, setStatsMode] = useState<StatsMode>(initialStatsMode)
   const first = useRef(true)
 
   useEffect(() => {
@@ -41,8 +50,21 @@ function App() {
       first.current = false
       return
     }
-    setHash(tab)
+    setHash(
+      tab,
+      tab === 'stats' && statsMode === 'explore' ? { mode: 'explore' } : undefined
+    )
+  }, [tab, statsMode])
+
+  useEffect(() => {
+    const el = document.getElementById(`tab-${tab}`)
+    el?.scrollIntoView?.({ block: 'nearest', inline: 'center' })
   }, [tab])
+
+  const navigate = (nextTab: Tab, nextStatsMode?: StatsMode) => {
+    if (nextStatsMode) setStatsMode(nextStatsMode)
+    setTab(nextTab)
+  }
 
   const onTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>, id: Tab) => {
     const idx = TABS.findIndex((t) => t.id === id)
@@ -60,9 +82,26 @@ function App() {
 
   return (
     <div className="app">
+      <a className="skip-link" href="#main-content">
+        本文へスキップ
+      </a>
+
       <header className="notebook-header">
-        <span className="logo">graph-tutorial</span>
-        <span className="logo-sub">Evidence-Based Policy Making</span>
+        <div className="brand">
+          <span className="logo">graph-tutorial</span>
+          <span className="logo-sub">Evidence-Based Policy Making</span>
+        </div>
+        <div className="header-actions">
+          <span className="version-chip">v0.6.1</span>
+          <a
+            className="header-link"
+            href="https://github.com/watanabe3tipapa/graph-tutorial"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub ↗
+          </a>
+        </div>
       </header>
 
       <div className="leaf-tabs" role="tablist" aria-label="メインナビゲーション">
@@ -83,7 +122,7 @@ function App() {
         ))}
       </div>
 
-      <main className="notebook">
+      <main className="notebook" id="main-content">
         <div className="binder-holes" aria-hidden="true">
           <span />
           <span />
@@ -97,16 +136,44 @@ function App() {
             aria-labelledby={`tab-${tab}`}
             tabIndex={0}
           >
-            {tab === 'home' && <Home onNavigate={setTab} />}
+            {tab === 'home' && <Home onNavigate={navigate} />}
             {tab === 'population' && <PopulationView />}
-            {tab === 'stats' && <StatsView />}
+            {tab === 'stats' && (
+              <StatsView mode={statsMode} onModeChange={setStatsMode} />
+            )}
             {tab === 'catalog' && <Catalog />}
-            {tab === 'guide' && <Guide onNavigate={setTab} />}
+            {tab === 'guide' && <Guide onNavigate={navigate} />}
             {tab === 'usage' && <Usage />}
             {tab === 'quality' && <Quality />}
           </section>
         </div>
       </main>
+
+      <footer className="site-footer">
+        <div className="site-footer-brand">
+          <strong>graph-tutorial</strong>
+          <span>データを集め、根拠を可視化する。</span>
+        </div>
+        <div className="site-footer-links">
+          <a
+            href="https://github.com/watanabe3tipapa/graph-tutorial"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub
+          </a>
+          <a href="https://dashboard.e-stat.go.jp/" target="_blank" rel="noreferrer">
+            統計ダッシュボード
+          </a>
+          <a
+            href="http://www.incompleteideas.net/IncIdeas/BitterLesson.html"
+            target="_blank"
+            rel="noreferrer"
+          >
+            The Bitter Lesson
+          </a>
+        </div>
+      </footer>
     </div>
   )
 }

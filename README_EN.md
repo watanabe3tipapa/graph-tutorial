@@ -1,6 +1,6 @@
 # graph-tutorial
 
-[![Version](https://img.shields.io/badge/version-v0.6.0-blue.svg)](https://github.com/watanabe3tipapa/graph-tutorial/releases)
+[![Version](https://img.shields.io/badge/version-v0.6.1-blue.svg)](https://github.com/watanabe3tipapa/graph-tutorial/releases)
 [![Issues](https://img.shields.io/github/issues/watanabe3tipapa/graph-tutorial.svg)](https://github.com/watanabe3tipapa/graph-tutorial/issues)
 
 **EBPM. Collect data relentlessly, visualize it.**
@@ -225,7 +225,7 @@ Management and collection features that can be exposed externally fail closed â€
 ## Tests
 
 ```sh
-npm test        # client Vitest (38 tests) + server node:test (27 tests)
+npm test        # client Vitest (41 tests) + server node:test (27 tests)
 npm run lint    # ESLint (includes a11y rules)
 npm run build   # typecheck + Vite build
 npm run smoke   # data-integrity smoke test (counts, freshness, duplicates, value ranges) in CI
@@ -234,7 +234,3 @@ npm run smoke   # data-integrity smoke test (counts, freshness, duplicates, valu
 ## License
 
 GPL v2 (GNU General Public License v2). See [LICENSE](LICENSE).
-
-## Contact
-
-GitHub: [https://github.com/watanabe3tipapa/graph-tutorial](https://github.com/watanabe3tipapa/graph-tutorial)

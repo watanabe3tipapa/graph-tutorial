@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  countCatalogMatches,
   coverageLabel,
   preferredCycle,
   searchCatalog,
@@ -92,6 +93,13 @@ describe('searchCatalog', () => {
     const results = searchCatalog(catalog, '')
     expect(results[0].regionRanks).toContain('3')
     expect(results[results.length - 1].regionRanks).not.toContain('3')
+  })
+
+  it('該当件数は表示上限の影響を受けない', () => {
+    expect(searchCatalog(catalog, '', { limit: 1 })).toHaveLength(1)
+    expect(countCatalogMatches(catalog, '')).toBe(catalog.length)
+    expect(countCatalogMatches(catalog, '出生')).toBe(1)
+    expect(countCatalogMatches(catalog, '', { cycle: '1' })).toBe(1)
   })
 })
 

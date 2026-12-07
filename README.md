@@ -1,6 +1,6 @@
 # graph-tutorial
 
-[![Version](https://img.shields.io/badge/version-v0.6.0-blue.svg)](https://github.com/watanabe3tipapa/graph-tutorial/releases)
+[![Version](https://img.shields.io/badge/version-v0.6.1-blue.svg)](https://github.com/watanabe3tipapa/graph-tutorial/releases)
 [![Issues](https://img.shields.io/github/issues/watanabe3tipapa/graph-tutorial.svg)](https://github.com/watanabe3tipapa/graph-tutorial/issues)
 
 ホームページ: https://watanabe3tipapa.github.io/graph-tutorial/
@@ -131,7 +131,7 @@ Cloudflare Kitesurf 連携について
 
 テスト・開発関連（README と package.json に基づく）
 
-- npm test — クライアント（Vitest 38 tests）とサーバー（node:test 27 tests）のテストを実行
+- npm test — クライアント（Vitest 41 tests）とサーバー（node:test 27 tests）のテストを実行
 - npm run lint — ESLint（アクセシビリティルール含む）
 - npm run build — 型チェック + Vite ビルド
 - npm run smoke — サーバーのデータ整合性スモークテスト
@@ -148,7 +148,3 @@ Cloudflare Kitesurf 連携について
 ライセンス
 
 - GPL v2（LICENSE を参照）
-
-連絡先
-
-- GitHub: https://github.com/watanabe3tipapa/graph-tutorial

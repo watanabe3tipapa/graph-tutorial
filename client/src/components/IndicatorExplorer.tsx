@@ -5,6 +5,7 @@ import { fetchIndicatorCatalog } from '../api'
 import { detectAnomalies } from '../anomalies'
 import { downloadCsv } from '../download'
 import {
+  countCatalogMatches,
   cycleLabel,
   indicatorMetaLabel,
   preferredCycle,
@@ -62,6 +63,16 @@ function IndicatorExplorer() {
       limit: 50,
     })
   }, [catalog, query, cycleFilter, requirePrefecture])
+
+  const totalMatches = useMemo(() => {
+    if (!catalog) return 0
+    return countCatalogMatches(catalog.indicators, query, {
+      cycle: cycleFilter,
+      requirePrefecture,
+    })
+  }, [catalog, query, cycleFilter, requirePrefecture])
+
+  const hasFilters = query.trim() !== '' || cycleFilter !== 'all' || requirePrefecture
 
   const featured = useMemo(() => {
     if (!catalog) return []
@@ -203,6 +214,19 @@ function IndicatorExplorer() {
           />
           都道府県データあり
         </label>
+        {hasFilters && (
+          <button
+            type="button"
+            className="explorer-clear"
+            onClick={() => {
+              setQuery('')
+              setCycleFilter('all')
+              setRequirePrefecture(false)
+            }}
+          >
+            条件をクリア
+          </button>
+        )}
       </div>
 
       {featured.length > 0 && (
@@ -232,10 +256,14 @@ function IndicatorExplorer() {
       <div className="explorer-layout">
         <div className="explorer-results" data-testid="explorer-results">
           <p className="range-info" aria-live="polite">
-            {catalog.indicatorCount.toLocaleString()}指標中 {results.length}件を表示
+            {catalog.indicatorCount.toLocaleString()}指標中{' '}
+            {totalMatches.toLocaleString()}件が該当
+            {totalMatches > results.length && `（上位${results.length}件を表示）`}
           </p>
           {results.length === 0 ? (
-            <p className="note">該当する指標がありません。キーワードを変えてください。</p>
+            <p className="note">
+              該当する指標がありません。キーワードや絞り込み条件を変えてください。
+            </p>
           ) : (
             <ul className="explorer-list">
               {results.map((indicator) => (
@@ -256,7 +284,7 @@ function IndicatorExplorer() {
                       {indicatorMetaLabel(indicator)}
                     </span>
                     <span className="explorer-item-cycles">
-                      {indicator.cycles.map(cycleLabel).join(' / ')}
+                      {indicator.nationalCycles.map(cycleLabel).join(' / ')}
                     </span>
                   </button>
                 </li>
@@ -265,13 +293,16 @@ function IndicatorExplorer() {
           )}
         </div>
 
-        <div className="explorer-detail">
+        <div className="explorer-detail" aria-busy={loading}>
           {!selected ? (
             <div className="explorer-empty">
               <h2>指標を選んでください</h2>
               <p>
                 左の検索結果から指標を選ぶと、統計ダッシュボードAPIから
                 全国時系列と都道府県ランキングを取得します。
+              </p>
+              <p className="explorer-empty-hint">
+                検索例: 出生率 / 待機児童 / 最低賃金 / 面積 / 有効求人倍率
               </p>
             </div>
           ) : (
@@ -338,7 +369,14 @@ function IndicatorExplorer() {
                 </button>
               </div>
 
-              {loading && <p>統計ダッシュボードAPIから取得中...</p>}
+              {loading && (
+                <div className="explorer-skeleton" aria-live="polite">
+                  <span className="skeleton-bar wide" />
+                  <span className="skeleton-bar" />
+                  <span className="skeleton-bar short" />
+                  <p>統計ダッシュボードAPIから取得中...</p>
+                </div>
+              )}
               {seriesError && (
                 <p className="error">時系列データの取得に失敗しました: {seriesError}</p>
               )}
@@ -359,6 +397,15 @@ function IndicatorExplorer() {
                       <ul>
                         {anomalies.map((anomaly) => (
                           <li key={anomaly.label}>
+                            <span
+                              className={
+                                anomaly.change >= 0
+                                  ? 'anomaly-tag up'
+                                  : 'anomaly-tag down'
+                              }
+                            >
+                              {anomaly.change >= 0 ? '急増' : '急減'}
+                            </span>{' '}
                             {anomaly.label}:{' '}
                             {anomaly.value.toLocaleString('ja-JP')}
                             {series.unit}（前回比{' '}

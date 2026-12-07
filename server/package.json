@@ -1,6 +1,6 @@
 {
   "name": "graph-tutorial-server",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "license": "GPL-2.0",
   "main": "app.js",

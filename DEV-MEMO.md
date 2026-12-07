@@ -9,7 +9,7 @@ Evidence-Based Policy Making（EBPM）のための「エビデンス・パイプ
 自律型コレクタで収集・更新し、ルーズリーフ・ノート調の LP で可視化する。
 
 - リポジトリ名: graph-tutorial
-- バージョン: v0.6.0
+- バージョン: v0.6.1
 - 最終更新: 2026-12-07
 
 ## 技術スタック
@@ -355,7 +355,7 @@ npm run collect:kitesurf   # Kitesurf スナップショットのみ
 ```bash
 npm run lint
 npm run format
-npm test          # Vitest（client 38 tests）+ server node:test（27 tests）
+npm test          # Vitest（client 41 tests）+ server node:test（27 tests）
 npm run smoke     # データ整合性スモークテスト
 ```
 
@@ -570,3 +570,20 @@ Rich Sutton の [The Bitter Lesson](http://www.incompleteideas.net/IncIdeas/Bitt
   統計的に大きな変化を検出。分野固有の閾値をコードに埋め込まない
 - 追加: `npm run collect:catalog`、カタログのスキーマ検証・契約テスト・スモークテスト
 - テスト: client 38 / server 27 / worker 7、lint・build・smoke・worker typecheck すべて成功
+
+## 追録 2026-12-07: v0.6.1 LP ブラッシュアップ
+
+全指標検索を主役に据え、初見でも「何ができるか」と「どこから触るか」が伝わる LP に更新した。
+
+- ホーム: ヒーローを追加し、主 CTA を「全指標を検索する」に。5,828指標・主要10指標・
+  中央値/MAD の異常検出・自動収集をパネルで要約。ホームから探索モードへ直接遷移する
+- データ状態ストリップ: 全指標カタログ（5,828件）を追加し、各項目から該当タブへ遷移可能に
+- 統計エクスプローラ: 該当件数の総表示、条件クリア、取得中スケルトン、急増/急減タグ、
+  検索例のヒントを追加。表示件数は上位50件であることを明示
+- 共有: `#stats?mode=explore` で探索モードを復元・共有
+- デザイン: CSS 変数、ヒーロー、カードのホバー、ページ遷移、フッター、スキップリンク、
+  モバイル向けデータストリップ、prefers-reduced-motion 対応
+- メタ情報: タイトル/description/OGP を全5,828指標の探索に対応
+- README / README_EN: 連絡先セクションを削除
+- バージョン: 全ワークスペースを v0.6.1 に更新
+- テスト: client 41 / server 27。lint・build・smoke・worker typecheck を確認

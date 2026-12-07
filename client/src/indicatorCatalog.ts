@@ -81,32 +81,56 @@ function scoreIndicator(
   return score
 }
 
-export function searchCatalog(
+function matchesFilters(
+  indicator: CatalogIndicator,
+  options: CatalogSearchOptions
+): boolean {
+  if (indicator.nationalCycles.length === 0) return false
+  if (
+    options.cycle &&
+    options.cycle !== 'all' &&
+    !indicator.nationalCycles.includes(options.cycle)
+  ) {
+    return false
+  }
+  if (options.requirePrefecture && indicator.prefectureCycles.length === 0) {
+    return false
+  }
+  return true
+}
+
+function scoredCatalog(
   indicators: CatalogIndicator[],
   query: string,
-  options: CatalogSearchOptions = {}
-): CatalogIndicator[] {
+  options: CatalogSearchOptions
+) {
   const normalizedQuery = query.trim().toLowerCase()
   const tokens = normalizedQuery.split(/\s+/).filter(Boolean)
-  const limit = options.limit ?? 50
-
   return indicators
-    .filter((indicator) => indicator.nationalCycles.length > 0)
-    .filter(
-      (indicator) =>
-        !options.cycle ||
-        options.cycle === 'all' ||
-        indicator.nationalCycles.includes(options.cycle)
-    )
-    .filter(
-      (indicator) =>
-        !options.requirePrefecture || indicator.prefectureCycles.length > 0
-    )
+    .filter((indicator) => matchesFilters(indicator, options))
     .map((indicator) => ({
       indicator,
       score: scoreIndicator(indicator, normalizedQuery, tokens),
     }))
     .filter((row) => tokens.length === 0 || row.score > 0)
+}
+
+/** 検索条件に該当する指標の総数（表示件数の上限を適用しない）。 */
+export function countCatalogMatches(
+  indicators: CatalogIndicator[],
+  query: string,
+  options: CatalogSearchOptions = {}
+): number {
+  return scoredCatalog(indicators, query, options).length
+}
+
+export function searchCatalog(
+  indicators: CatalogIndicator[],
+  query: string,
+  options: CatalogSearchOptions = {}
+): CatalogIndicator[] {
+  const limit = options.limit ?? 50
+  return scoredCatalog(indicators, query, options)
     .sort(
       (a, b) =>
         b.score - a.score ||

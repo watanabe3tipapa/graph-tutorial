@@ -1,6 +1,6 @@
 {
   "name": "graph-tutorial",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "private": true,
   "license": "GPL-2.0",
   "description": "EBPM 関連 OSS と日本の主要統計指標を可視化するエビデンス・パイプラインのチュートリアル",
