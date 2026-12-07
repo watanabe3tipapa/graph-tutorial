@@ -51,6 +51,92 @@ const indicatorsMock = {
   ],
 }
 
+const catalogMock = {
+  source: '政府統計の総合窓口（e-Stat）統計ダッシュボード',
+  sourceUrl: 'https://dashboard.e-stat.go.jp/',
+  credit: 'テスト用クレジット',
+  isLive: false,
+  collectedAt: '2026-12-07T00:00:00.000Z',
+  indicatorCount: 3,
+  indicators: [
+    {
+      code: '0201010000000010000',
+      name: '総人口',
+      shortName: '',
+      description: '総人口のテスト',
+      units: ['人'],
+      statNames: ['国勢調査／人口推計'],
+      cycles: ['3'],
+      nationalCycles: ['3'],
+      prefectureCycles: ['3'],
+      regionRanks: ['2', '3'],
+      fromDate: '1920CY00',
+      toDate: '9999CY00',
+    },
+    {
+      code: '0203010010000020010',
+      name: '合計特殊出生率',
+      shortName: '',
+      description: '出生率のテスト',
+      units: ['率'],
+      statNames: ['人口動態統計'],
+      cycles: ['3'],
+      nationalCycles: ['3'],
+      prefectureCycles: ['3'],
+      regionRanks: ['2', '3'],
+      fromDate: '1996CY00',
+      toDate: '9999CY00',
+    },
+    {
+      code: '0301010000020020010',
+      name: '完全失業率',
+      shortName: '',
+      description: '失業率のテスト',
+      units: ['%'],
+      statNames: ['労働力調査'],
+      cycles: ['3'],
+      nationalCycles: ['3'],
+      prefectureCycles: [],
+      regionRanks: ['2'],
+      fromDate: '1996CY00',
+      toDate: '9999CY00',
+    },
+  ],
+}
+
+function makeSeriesValue(time: string, regionCode: string, ranking: string, value: number) {
+  return {
+    VALUE: {
+      '@time': time,
+      '@regionCode': regionCode,
+      '@regionRank': ranking,
+      '@indicator': '0203010010000020010',
+      '@unit': '000',
+      '$': String(value),
+    },
+  }
+}
+
+const seriesMock = {
+  GET_STATS: {
+    RESULT: { status: '0' },
+    STATISTICAL_DATA: {
+      DATA_INF: {
+        DATA_OBJ: [
+          makeSeriesValue('2020CY00', '00000', '2', 1.3),
+          makeSeriesValue('2021CY00', '00000', '2', 1.31),
+          makeSeriesValue('2022CY00', '00000', '2', 1.3),
+          makeSeriesValue('2023CY00', '00000', '2', 1.32),
+          makeSeriesValue('2024CY00', '00000', '2', 1.29),
+          makeSeriesValue('2025CY00', '00000', '2', 0.5),
+          makeSeriesValue('2025CY00', '01000', '3', 1.1),
+          makeSeriesValue('2025CY00', '02000', '3', 0.9),
+        ],
+      },
+    },
+  },
+}
+
 const reposMock = {
   categories: ['OSSツール', 'データセット'],
   repos: [
@@ -93,6 +179,12 @@ describe('App', () => {
       }
       if (url === '/api/indicators') {
         return Promise.resolve({ ok: true, json: () => Promise.resolve(indicatorsMock) })
+      }
+      if (url.includes('indicator-catalog.json')) {
+        return Promise.resolve({ ok: true, json: () => Promise.resolve(catalogMock) })
+      }
+      if (url.includes('dashboard.e-stat.go.jp')) {
+        return Promise.resolve({ ok: true, json: () => Promise.resolve(seriesMock) })
       }
       return Promise.resolve({ ok: false, status: 404 })
     }) as unknown as typeof fetch
@@ -254,6 +346,25 @@ describe('App', () => {
 
     expect(screen.getByRole('heading', { name: 'EBPM実践ガイド' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /相関と因果を分ける/ })).toBeInTheDocument()
+  })
+
+  it('全指標を検索して任意の指標を取得できる', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('tab', { name: '統計で見る' }))
+    await user.click(screen.getByRole('button', { name: '全指標を検索' }))
+
+    expect(await screen.findByTestId('indicator-explorer')).toBeInTheDocument()
+    await user.type(screen.getByLabelText('指標を検索'), '出生')
+
+    const results = screen.getByTestId('explorer-results')
+    await user.click(
+      await within(results).findByRole('button', { name: '合計特殊出生率' }),
+    )
+
+    expect(await screen.findByTestId('chart-line')).toBeInTheDocument()
+    expect(screen.getByTestId('anomaly-box')).toBeInTheDocument()
+    expect(screen.getByText(/統計的に大きな変化/)).toBeInTheDocument()
   })
 
   it('タブを矢印キーで移動できる', async () => {

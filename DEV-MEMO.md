@@ -9,8 +9,8 @@ Evidence-Based Policy Making（EBPM）のための「エビデンス・パイプ
 自律型コレクタで収集・更新し、ルーズリーフ・ノート調の LP で可視化する。
 
 - リポジトリ名: graph-tutorial
-- バージョン: v0.5.0
-- 最終更新: 2026-12-04
+- バージョン: v0.6.0
+- 最終更新: 2026-12-07
 
 ## 技術スタック
 
@@ -132,7 +132,7 @@ LP の「データ品質・仕組み」タブでは、EBPM ツールのあるべ
 クライアント完結で実装（GitHub Pages でも動作）。
 
 - **7タブ構成**: ホーム（ヒーロー + CTA + データ状態ストリップ + 公開/ローカル比較表）・デモ（人口）・
-  統計で見る（主要指標の全国時系列 / 都道府県ランキング）・EBPMカタログ（探索/概観）・
+  統計で見る（主要指標 / 全5,828指標の検索・オンデマンド取得）・EBPMカタログ（探索/概観）・
   実践ガイド（ロジックモデル / 因果推論 / データ源）・導入する（3ステップ）・データ品質・仕組み（出典・鮮度・再現・設計思想）
 - **環境バッジ**（`CapabilityBadge.tsx`）: 機能の実行場所を「このページで試せます / ローカルで実行 /
   運用者向け / 実験機能・公開停止中」で明示し、実行できないボタンを置かない
@@ -307,6 +307,7 @@ curl -s -o /dev/null -w "%{http_code}\n" \
 - stars の値域（0〜1,000,000、null は「未取得」として許容）
 - 人口データ: ラベルが4桁の昇順・重複なし、値域（10M〜500M）、unit/source の存在
 - **鮮度**: `collectedAt` が 90 日以内（超過で CI 失敗）
+- **全指標カタログ**: 1,000件以上・コード重複なし・年次/都道府県系列の存在・`indicatorCount` の一致
 - kitesurf スナップショット: 本文 100 文字以上 + 鮮度
 
 ### ebpm-repos パーサの DOM 化（DATA-02）
@@ -316,7 +317,7 @@ curl -s -o /dev/null -w "%{http_code}\n" \
 - 番号付き `<h2>` の直後（`nextAll('table').first()`）の表を紐付ける → 表の挿入・見出しの追加に強い
 - 列は位置ではなく `thead` の見出し名で特定（リポジトリ / 説明 / Stars / 言語 / ライセンス）
 - `parseHtml()` を純関数として export し、fixture（`server/collectors/ebpm-repos/fixtures/source.html`）を元に契約テストを追加（`server/test/ebpm-repos.test.js`）
-- テスト実行: `node --test test/*.test.js`（21 tests）。ルート `npm test` は client + server を実行
+- テスト実行: `node --test test/*.test.js`（27 tests）。ルート `npm test` は client + server を実行
 
 ## データ源
 
@@ -325,6 +326,7 @@ curl -s -o /dev/null -w "%{http_code}\n" \
   （8カテゴリ / 38リポジトリ。`ebpm-repos` コレクタが自動収集）
 - **人口データ**: 政府統計総合窓口（e-Stat）／総務省統計局『人口推計』
 - **主要統計指標**: 統計ダッシュボード（e-Stat。総人口・出生率・失業率・有効求人倍率・最低賃金・待機児童数・出生数・死亡数・世帯数・外国人人口の10指標。APIキー不要・CORS対応）
+- **全指標カタログ**: `indicator-catalog` コレクタが統計ダッシュボードの全5,828指標のメタデータを取得。`client/public/data/indicator-catalog.json` に同梱し、探索モードの検索対象にする
 - **graph-tutorial スナップショット**: Cloudflare Kitesurf（Browser Run `/markdown`）で収集した README
 
 ## 起動方法
@@ -344,6 +346,7 @@ npm run collect:list       # 登録コレクタ一覧
 npm run collect:repos      # EBPM リポジトリのみ
 npm run collect:population # 人口データのみ
 npm run collect:indicators # 主要統計指標のみ
+npm run collect:catalog    # 全指標メタデータ（カタログ）のみ
 npm run collect:kitesurf   # Kitesurf スナップショットのみ
 ```
 
@@ -352,7 +355,7 @@ npm run collect:kitesurf   # Kitesurf スナップショットのみ
 ```bash
 npm run lint
 npm run format
-npm test          # Vitest（client 22 tests）+ server node:test（21 tests）
+npm test          # Vitest（client 38 tests）+ server node:test（27 tests）
 npm run smoke     # データ整合性スモークテスト
 ```
 
@@ -545,3 +548,25 @@ SEC-01 の残タスクと中期監査項目を実装した。
 - テスト: client 22 / server 21 / worker 7、lint・build・smoke すべて成功
 - 注意: `server` の test スクリプトを `node --test test/*.test.js` に変更し、
   スモークテストが `npm test` に混入しないようにした
+
+
+## 追録 2026-12-07: v0.6.0 リリース（The Bitter Lesson に沿った探索設計）
+
+Rich Sutton の [The Bitter Lesson](http://www.incompleteideas.net/IncIdeas/BitterLesson.html) を参照し、
+「人間が指標を列挙する」設計から「計算で探索する」設計へ拡張した。
+
+- バージョン: 全ワークスペース（root / client / server / worker）と `package-lock.json`、
+  README / README_EN のバッジ、DEV-MEMO のバージョン表記を v0.6.0 に更新
+- 追加: `indicator-catalog` コレクタ。`getIndicatorInfo?SearchIndicatorWord=`（空）で
+  統計ダッシュボードの全5,828指標のメタデータを一括取得し、周期・地域階層・単位・統計名・収録期間を集約
+- 追加: `client/public/data/indicator-catalog.json`（約2.0MB、gzip 約142KB）。実行時に読み込み、
+  クライアント側の検索・フィルタで任意の指標に到達する
+- 追加: 「統計で見る」タブの「全指標を検索」モード。キーワード検索・周期フィルタ・
+  都道府県データ有無で絞り込み、選択時に統計ダッシュボードAPIから系列をオンデマンド取得
+- 追加: `client/src/indicatorCatalog.ts`（検索スコア・周期選択）、
+  `client/src/indicatorSeries.ts`（年/年度/四半期/月次の汎用パーサ・都道府県ランキング）、
+  `client/src/anomalies.ts`（中央値・MADによる変化量の外れ値検出）
+- 設計: 固定の値域チェック（例: 人口は10M〜500M）ではなく、系列自身の変化量分布から
+  統計的に大きな変化を検出。分野固有の閾値をコードに埋め込まない
+- 追加: `npm run collect:catalog`、カタログのスキーマ検証・契約テスト・スモークテスト
+- テスト: client 38 / server 27 / worker 7、lint・build・smoke・worker typecheck すべて成功

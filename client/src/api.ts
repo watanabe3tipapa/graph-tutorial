@@ -1,4 +1,9 @@
-import type { IndicatorsResponse, PopulationData, ReposResponse } from './types'
+import type {
+  IndicatorCatalogResponse,
+  IndicatorsResponse,
+  PopulationData,
+  ReposResponse,
+} from './types'
 import populationFallback from './static/population.json'
 import reposFallback from './static/ebpm-repos.json'
 import indicatorsFallback from './static/dashboard-indicators.json'
@@ -37,4 +42,23 @@ export async function fetchIndicators(): Promise<IndicatorsResponse> {
   } catch {
     return { ...indicatorsFallback, isLive: false }
   }
+}
+
+let catalogPromise: Promise<IndicatorCatalogResponse> | null = null
+
+export function fetchIndicatorCatalog(): Promise<IndicatorCatalogResponse> {
+  if (!catalogPromise) {
+    catalogPromise = fetch(`${import.meta.env.BASE_URL}data/indicator-catalog.json`)
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`)
+        }
+        return res.json()
+      })
+      .catch((error: unknown) => {
+        catalogPromise = null
+        throw error
+      })
+  }
+  return catalogPromise
 }

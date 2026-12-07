@@ -196,6 +196,54 @@ if (indicators) {
   });
 }
 
+// ---- indicator-catalog ----
+var catalog = load('indicator-catalog');
+check(catalog !== null, 'indicator-catalog: データファイルが存在しない');
+if (catalog) {
+  check(
+    Array.isArray(catalog.indicators) && catalog.indicators.length >= 1000,
+    'indicator-catalog: 指標数が想定より少ない: ' + (catalog.indicators || []).length
+  );
+  check(
+    catalog.indicatorCount === (catalog.indicators || []).length,
+    'indicator-catalog: indicatorCount と indicators の件数が不一致'
+  );
+  checkFreshness('indicator-catalog', catalog.collectedAt);
+
+  var seenCatalogCodes = {};
+  var annual = 0;
+  var prefecture = 0;
+  (catalog.indicators || []).forEach(function(indicator, i) {
+    var idx = 'indicator-catalog[' + i + ']';
+    check(/^\d{19}$/.test(indicator.code), idx + ': 指標コードが19桁でない: ' + indicator.code);
+    check(!seenCatalogCodes[indicator.code], idx + ': 指標コードが重複: ' + indicator.code);
+    seenCatalogCodes[indicator.code] = true;
+    check(typeof indicator.name === 'string' && indicator.name.trim() !== '', idx + ': name が空');
+    check(Array.isArray(indicator.cycles) && indicator.cycles.length > 0, idx + ': cycles が空');
+    check(
+      Array.isArray(indicator.regionRanks) && indicator.regionRanks.length > 0,
+      idx + ': regionRanks が空'
+    );
+    check(Array.isArray(indicator.units), idx + ': units が配列でない');
+    check(
+      Array.isArray(indicator.nationalCycles),
+      idx + ': nationalCycles が配列でない'
+    );
+    check(
+      Array.isArray(indicator.prefectureCycles),
+      idx + ': prefectureCycles が配列でない'
+    );
+    if (Array.isArray(indicator.cycles) && indicator.cycles.indexOf('3') !== -1) {
+      annual += 1;
+    }
+    if (Array.isArray(indicator.regionRanks) && indicator.regionRanks.indexOf('3') !== -1) {
+      prefecture += 1;
+    }
+  });
+  check(annual >= 1000, 'indicator-catalog: 年次系列が少なすぎる: ' + annual);
+  check(prefecture >= 1000, 'indicator-catalog: 都道府県系列が少なすぎる: ' + prefecture);
+}
+
 // ---- kitesurf-snapshot（任意: CF_ACCOUNT_ID / CF_TOKEN 設定時のみ生成される） ----
 var kitesurf = load('kitesurf-snapshot');
 if (kitesurf) {

@@ -57,6 +57,37 @@ export interface IndicatorsResponse {
   indicators: Indicator[]
 }
 
+export interface CatalogIndicator {
+  code: string
+  name: string
+  shortName: string
+  description: string
+  units: string[]
+  statNames: string[]
+  cycles: string[]
+  nationalCycles: string[]
+  prefectureCycles: string[]
+  regionRanks: string[]
+  fromDate: string
+  toDate: string
+}
+
+export interface IndicatorCatalogResponse {
+  source: string
+  sourceUrl?: string
+  credit?: string
+  isLive: boolean
+  collectedAt?: string
+  indicatorCount: number
+  indicators: CatalogIndicator[]
+}
+
+export interface NormalizedIndicator extends Indicator {
+  cycle: string
+  cycleName: string
+  statNames: string[]
+}
+
 export interface CollectorInfo {
   id: string
   name: string

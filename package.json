@@ -1,6 +1,6 @@
 {
   "name": "graph-tutorial",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "license": "GPL-2.0",
   "description": "EBPM 関連 OSS と日本の主要統計指標を可視化するエビデンス・パイプラインのチュートリアル",
@@ -21,6 +21,7 @@
     "collect:repos": "npm run collect:repos -w server",
     "collect:population": "npm run collect:population -w server",
     "collect:indicators": "npm run collect:indicators -w server",
+    "collect:catalog": "npm run collect:catalog -w server",
     "worker:dev": "npm run dev -w worker",
     "worker:deploy": "npm run deploy -w worker",
     "worker:typecheck": "npm run typecheck -w worker",

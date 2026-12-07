@@ -1,6 +1,6 @@
 # graph-tutorial
 
-[![Version](https://img.shields.io/badge/version-v0.5.0-blue.svg)](https://github.com/watanabe3tipapa/graph-tutorial/releases)
+[![Version](https://img.shields.io/badge/version-v0.6.0-blue.svg)](https://github.com/watanabe3tipapa/graph-tutorial/releases)
 [![Issues](https://img.shields.io/github/issues/watanabe3tipapa/graph-tutorial.svg)](https://github.com/watanabe3tipapa/graph-tutorial/issues)
 
 **EBPM. Collect data relentlessly, visualize it.**
@@ -25,7 +25,7 @@ codified pipeline of "fetch → shape → plot → publish".
 
 | Practice | graph-tutorial's counterpart |
 |---|---|
-| Discover and fetch data | `ebpm-repos` / `estat-population` / `dashboard-indicators` collectors |
+| Discover and fetch data | `ebpm-repos` / `estat-population` / `dashboard-indicators` / `indicator-catalog` collectors |
 | Keep evidence always up to date | node-cron scheduled runs + startup stale detection |
 | Keep running on fetch failure | Degradation handling that preserves existing data |
 | Survey methods and repositories | EBPM GitHub resources organized into 8 categories |
@@ -51,6 +51,8 @@ codified pipeline of "fetch → shape → plot → publish".
 - **Loose-leaf notebook LP**: handwriting-style ruled lines, binder holes, and 7 divider tabs (Home / Demo / Statistics / EBPM Catalog / Practice Guide / Install / Data Quality)
 - **Clear demo-vs-local separation**: capability badges (try here / run locally / admin-only) and a data-status strip make it obvious where each feature works
 - **On-demand charts**: Chart.js charts for category / stars / language / activity
+- **Statistics explorer**: search the metadata of all 5,828 Statistics Dashboard indicators, then fetch and visualize any series on demand (filter by cycle and prefecture availability)
+- **Distribution-based anomaly detection**: flags unusually large changes using the series' own median/MAD instead of hard-coded value ranges
 - **WEB-UI (practical console)**: catalog search, sort, CSV/JSON export, detail modal, favorites (localStorage), URL-hash state sharing
 - **Data freshness badges**: shows the last update of each dataset and warns when data is old (works on GitHub Pages too)
 - **Collector run WEB-UI**: run each collector with one click from the "Install" tab (Step 3; server only)
@@ -89,6 +91,7 @@ npm run collect:list       # list registered collectors
 npm run collect:repos      # EBPM repositories only
 npm run collect:population # population data only
 npm run collect:indicators # key statistical indicators only
+npm run collect:catalog    # full indicator metadata catalog only
 npm run collect:kitesurf   # Kitesurf snapshot only
 ```
 
@@ -169,6 +172,7 @@ graph-tutorial/
 |---|---|
 | `GET /api/population` | Japan total population (labels / data / source / unit / isLive / collectedAt) |
 | `GET /api/indicators` | Key statistical indicators (national series + latest prefecture ranking / source / isLive / collectedAt) |
+| `GET /data/indicator-catalog.json` | Full indicator metadata catalog (5,828 indicators) used by the explorer |
 | `GET /api/repos` | EBPM repository catalog (categories / repos / isLive / sourceUrl / collectedAt) |
 | `GET /api/collectors` | Registered collectors (id / name / cron / collectedAt / stale) |
 | `POST /api/collect/:id` | Run a collector (returns ok / skipped / error as JSON) |
@@ -221,7 +225,7 @@ Management and collection features that can be exposed externally fail closed �
 ## Tests
 
 ```sh
-npm test        # client Vitest (22 tests) + server node:test (21 tests)
+npm test        # client Vitest (38 tests) + server node:test (27 tests)
 npm run lint    # ESLint (includes a11y rules)
 npm run build   # typecheck + Vite build
 npm run smoke   # data-integrity smoke test (counts, freshness, duplicates, value ranges) in CI

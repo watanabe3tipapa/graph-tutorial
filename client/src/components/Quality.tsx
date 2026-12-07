@@ -34,6 +34,16 @@ function Quality() {
             <td>固定スナップショット（全国の時系列＋最新年の都道府県）</td>
           </tr>
           <tr>
+            <td>全指標カタログ</td>
+            <td>
+              <a href="https://dashboard.e-stat.go.jp/" target="_blank" rel="noreferrer">
+                統計ダッシュボード（e-Stat）
+              </a>
+              （全5,828指標のメタデータ）
+            </td>
+            <td>固定スナップショット（検索用。系列は選択時にAPI取得）</td>
+          </tr>
+          <tr>
             <td>EBPM関連OSSカタログ</td>
             <td>
               <a
@@ -102,6 +112,7 @@ npm run collect:list       # 登録コレクタ一覧
 npm run collect:repos      # EBPM リポジトリのみ
 npm run collect:population # 人口データのみ
 npm run collect:indicators # 主要統計指標のみ
+npm run collect:catalog    # 全指標メタデータのみ
 npm run smoke              # 保存済みデータの整合性を検証（CI でも実行）`}</pre>
 
       <h2>実験機能・公開停止中</h2>
@@ -143,6 +154,33 @@ npm run smoke              # 保存済みデータの整合性を検証（CI で
         </li>
         <li>
           <strong>継続的スモークテスト</strong>: <code>npm run smoke</code> が保存済みデータの整合性を検証。CI 上でも毎回実行
+        </li>
+      </ul>
+
+      <h3>The Bitter Lesson に学ぶ</h3>
+      <p>
+        Rich Sutton の
+        <a
+          href="http://www.incompleteideas.net/IncIdeas/BitterLesson.html"
+          target="_blank"
+          rel="noreferrer"
+        >
+          The Bitter Lesson
+        </a>
+        は、人間がドメイン知識を埋め込む方法より、計算を活用する一般的な方法が長期的に勝つと述べています。
+        このLPでは、指標を手作業で列挙する代わりに全指標のメタデータを取得して検索し、
+        固定の値域ではなく系列自身の変化量分布（中央値・MAD）から異常を検出します。
+        人間の知識は入口に限定し、探索と検証の本体は計算に委ねる設計です。
+      </p>
+      <ul>
+        <li>
+          <strong>探索</strong>: 全5,828指標を検索対象にし、周期・都道府県データの有無で絞り込む
+        </li>
+        <li>
+          <strong>統計</strong>: 系列ごとの変化量から外れ値を計算し、分野固有の閾値を埋め込まない
+        </li>
+        <li>
+          <strong>拡張</strong>: 新しい指標はカタログに自動で現れ、選択時にオンデマンドで取得する
         </li>
       </ul>
 
